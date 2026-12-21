@@ -1,0 +1,13 @@
+@extends('layout')@section('content')
+<div class="pup-hero rounded-2xl shadow-sm p-6 flex justify-between flex-wrap gap-4"><div><div class="text-xs font-bold tracking-widest text-gold-400">SUPERVISOR DASHBOARD</div><h1 class="text-3xl font-extrabold">Welcome back, {{ auth()->user()->display_name }}!</h1><p class="text-pup-100">{{ $company->name }} · Approve attendance logs and daily reports.</p></div>
+<div class="flex gap-3 text-center"><div class="bg-white/20 text-white rounded-xl px-5 py-2"><div class="text-xs">TRAINEES</div><b class="text-xl">{{ $trainees->count() }}</b></div><div class="bg-gold-400 text-pup-900 rounded-xl px-5 py-2"><div class="text-xs">PENDING</div><b class="text-xl">{{ $logs->count()+$reports->count() }}</b></div></div></div>
+<div class="bg-white rounded-2xl p-5 shadow-sm space-y-2"><h2 id="queue" class="font-semibold scroll-mt-24">Pending Queue</h2>
+@forelse($logs as $l)<div class="flex items-center justify-between border-t py-2 text-sm"><span><b>{{ $l->trainee->user->name }}</b> · Clock log {{ $l->log_date->format('M d') }} ({{ $l->hours }} hrs)</span>
+<form method="POST" action="/attendance/{{ $l->id }}" class="flex gap-2">@csrf @method('PUT')<button name="status" value="approved" class="bg-emerald-600 text-white px-3 py-1 rounded">Approve</button><button name="status" value="rejected" class="bg-red-600 text-white px-3 py-1 rounded">Reject</button></form></div>@empty @endforelse
+@foreach($reports as $r)<form method="POST" action="/reports/{{ $r->id }}" class="border-t py-2 text-sm space-y-1">@csrf @method('PUT')
+<div><b>{{ $r->trainee->user->name }}</b> · Daily report {{ $r->report_date->format('M d') }}: {{ $r->tasks }}</div>
+<div class="flex gap-2"><input name="feedback" placeholder="Feedback" class="border rounded p-1.5 flex-1"><button name="status" value="approved" class="bg-emerald-600 text-white px-3 rounded">Approve</button><button name="status" value="rejected" class="bg-red-600 text-white px-3 rounded">Reject</button></div></form>@endforeach
+@if(!$logs->count() && !$reports->count())<p class="text-sm text-slate-500">All caught up 🎉</p>@endif</div>
+<div id="trainees" class="grid md:grid-cols-3 gap-4 scroll-mt-24">@foreach($trainees as $t)@php($d=(float)($t->done??0))@php($p=min(100,round($d/max(1,$t->required_hours)*100,1)))
+<div class="bg-white rounded-2xl p-5 shadow-sm"><b>{{ $t->user->name }}</b><div class="text-xs text-slate-500">{{ $t->course }}</div><div class="text-xs mt-2">{{ $d }} hrs · {{ $p }}%</div><div class="h-2 bg-slate-200 rounded"><div class="h-2 bg-pup-700 rounded" style="width:{{ $p }}%"></div></div></div>@endforeach</div>
+@endsection

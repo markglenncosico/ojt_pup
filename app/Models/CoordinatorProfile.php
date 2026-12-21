@@ -1,0 +1,7 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+class CoordinatorProfile extends Model {
+    protected $fillable=['user_id','employee_no','department'];
+    public function user(){return $this->belongsTo(User::class);}
+}
